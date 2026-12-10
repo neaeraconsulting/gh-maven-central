@@ -52,6 +52,24 @@ The names are fixed, so every repository's workflows must use them:
 | `GPG_SIGNING_KEY_PASSWORD` | Secret   | Each `--env` environment | Passphrase for the signing key.                                          |
 | `TEST_ID`                  | Secret   | Each `--env` environment | Optional, from `setup --test-secret`. Just `test`; the workflows don't use it. |
 
+### Gradle with JReleaser
+
+A repository that publishes with Gradle and [JReleaser](https://jreleaser.org/) instead of Maven
+uses the same secrets and variables. Its workflow passes the secrets to JReleaser's environment
+variables:
+
+| Secret                     | JReleaser environment variable                                                  |
+|----------------------------|---------------------------------------------------------------------------------|
+| `GPG_SIGNING_KEY`          | `JRELEASER_GPG_SECRET_KEY`                                                      |
+| `GPG_SIGNING_KEY_PASSWORD` | `JRELEASER_GPG_PASSPHRASE`                                                      |
+| `CENTRAL_TOKEN_USERNAME`   | `JRELEASER_MAVENCENTRAL_USERNAME`, and `JRELEASER_NEXUS2_USERNAME` for snapshots |
+| `CENTRAL_TOKEN_PASSWORD`   | `JRELEASER_MAVENCENTRAL_TOKEN`, and `JRELEASER_NEXUS2_TOKEN` for snapshots       |
+
+JReleaser also needs the public key, `JRELEASER_GPG_PUBLIC_KEY`, to verify its signatures. The
+tool doesn't store it: the workflow exports it from `GPG_SIGNING_KEY` with `gpg --import` and
+`gpg --armor --export`, which needs no passphrase. See j2735-ffm-java's
+[maven-publish.yml](https://github.com/neaeraconsulting/j2735-ffm-java/blob/main/.github/workflows/maven-publish.yml).
+
 ## Install
 
 The extension needs only `gh`, logged in (`gh auth login`) as a user with admin access to the
